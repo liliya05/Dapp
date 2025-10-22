@@ -1,3 +1,4 @@
+# === Xcode Project Structure ===
 *.xcodeproj/*
 !*.xcodeproj/project.pbxproj
 !*.xcodeproj/xcshareddata/
@@ -5,34 +6,44 @@
 !*.xcworkspace/contents.xcworkspacedata
 !*.xcworkspace/xcshareddata/
 
-# User settings
+# === User Settings ===
 *.pbxuser
 *.mode1v3
 *.mode2v3
 *.perspectivev3
 xcuserdata/
+*.xcuserstate
+*.xcuserdata
+*.xcworkspace/xcuserdata/
+**/xcuserdata/
 
-# Build files
+# === Build & Derived Data ===
 build/
 DerivedData/
 *.ipa
 *.dSYM.zip
 *.dSYM
 
-# Swift Package Manager
+# === Swift Package Manager ===
 .build/
 Packages/
 Package.pins
 Package.resolved
+.swiftpm/
 
-# CocoaPods
+# === CocoaPods ===
 Pods/
 
-# Other
+# === Misc ===
 .DS_Store
 *.swp
 *.swo
 *~
 KronaOne.zip
 
+# === macOS junk ===
+.DS_Store
 
+# === Optional (if you use fastlane or Carthage) ===
+fastlane/report.xml
+Carthage/
