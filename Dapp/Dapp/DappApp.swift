@@ -2,7 +2,7 @@
 //  DappApp.swift
 //  Dapp
 //
-//  Created by Ivaila Yacheva on 22.10.25.
+//  Created by Ivaila Yacheva
 //
 
 import SwiftUI
@@ -10,11 +10,17 @@ import SwiftUI
 @main
 struct DappApp: App {
     @StateObject private var userManager = UserManager()
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environmentObject(userManager)
+            if !hasCompletedOnboarding {
+                SplashView()
+                    .environmentObject(userManager)
+            } else {
+                ContentView()
+                    .environmentObject(userManager)
+            }
         }
     }
 }

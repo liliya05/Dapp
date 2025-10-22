@@ -2,7 +2,7 @@
 //  ContentView.swift
 //  Dapp
 //
-//  Created by Ivaila Yacheva on 22.10.25.
+//  Created by Ivaila Yacheva
 //
 
 import SwiftUI
