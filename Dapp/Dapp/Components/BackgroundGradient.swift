@@ -25,3 +25,4 @@ struct BackgroundGradient: View {
         .ignoresSafeArea()
     }
 }
+

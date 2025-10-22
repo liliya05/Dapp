@@ -110,7 +110,6 @@ struct WelcomeScreen: View {
         }
         
         if userManager.login(username: username, password: password) {
-            // success
         } else {
             errorMessage = "Invalid username or password"
             withAnimation {
