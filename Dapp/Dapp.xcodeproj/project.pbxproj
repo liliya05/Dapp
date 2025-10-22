@@ -10,9 +10,22 @@
 		60CD500B2EA8FB47006AE2BA /* Dapp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Dapp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		6059460A2EA96B8500ABA1F2 /* Exceptions for "Dapp" folder in "Dapp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 60CD500A2EA8FB47006AE2BA /* Dapp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		60CD500D2EA8FB47006AE2BA /* Dapp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6059460A2EA96B8500ABA1F2 /* Exceptions for "Dapp" folder in "Dapp" target */,
+			);
 			path = Dapp;
 			sourceTree = "<group>";
 		};

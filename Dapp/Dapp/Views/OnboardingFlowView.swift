@@ -12,6 +12,7 @@ struct OnboardingFlowView: View {
     
     var body: some View {
         ZStack {
+            BackgroundGradient()
             
             VStack(spacing: 0) {
                 // Skip button

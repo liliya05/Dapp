@@ -9,25 +9,31 @@ import SwiftUI
 
 struct LandingView: View {
     @StateObject private var viewModel = OnboardingViewModel()
+    @EnvironmentObject var userManager: UserManager
     @State private var showSplash = true
     
     var body: some View {
         ZStack {
-            Color.black
-                        .ignoresSafeArea()
+            BackgroundGradient()
+            
             if showSplash {
                 SplashView()
                     .transition(.opacity)
             } else {
-                if viewModel.hasCompletedOnboarding {
-                    //PeoplePageView()
-                } else {
+                if !viewModel.hasCompletedOnboarding {
                     OnboardingFlowView()
                         .environmentObject(viewModel)
+                } else if userManager.isLoggedIn {
+                    ProfileScreen()
+                } else {
+                    WelcomeScreen()
                 }
             }
         }
         .onAppear {
+            // Load onboarding status
+            viewModel.hasCompletedOnboarding = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+            
             // Show splash for 2 seconds
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                 withAnimation(.easeInOut(duration: 0.5)) {
