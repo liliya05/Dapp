@@ -5,6 +5,7 @@
 //  Created by Liliya Uzunova on 22/10/2025.
 //
 
+
 import Foundation
 import SwiftUI
 import Combine
@@ -15,6 +16,11 @@ class OnboardingViewModel: ObservableObject {
     @Published var hasCompletedOnboarding = false
     
     let steps = OnboardingStep.steps
+    
+    init() {
+        // Load saved onboarding status
+        hasCompletedOnboarding = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+    }
     
     var isLastStep: Bool {
         currentStep == steps.count - 1
@@ -46,4 +52,3 @@ class OnboardingViewModel: ObservableObject {
         UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
     }
 }
-
