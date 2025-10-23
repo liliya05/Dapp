@@ -1,15 +1,8 @@
-//
-//  ProfileScreen.swift
-//  Dapp
-//
-//  Created by Ivaila Yacheva
-//
-
 import SwiftUI
 
 struct ProfileScreen: View {
     @EnvironmentObject var userManager: UserManager
-    @State private var selectedTab = "profile"
+    @Binding var selectedTab: String
     @State private var isEditing = false
     @State private var showInfoPopup = false
     
@@ -55,9 +48,10 @@ struct ProfileScreen: View {
                         Spacer(minLength: 100)
                     }
                 }
-                
+            }
+            VStack {
+                Spacer()
                 BottomNavBar(selectedTab: $selectedTab)
-                    .padding(.bottom, 20)
             }
             
             InfoPopup(isShowing: $showInfoPopup, message: "These details help other players find you when you're chosen as a Vibe Bearer! People can see hints like your hair length, color, or study program to make it easier to locate you during the game.")

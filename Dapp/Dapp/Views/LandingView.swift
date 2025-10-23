@@ -4,18 +4,18 @@
 //
 //  Created by Liliya Uzunova on 22/10/2025.
 //
-
 import SwiftUI
 
 struct LandingView: View {
     @StateObject private var viewModel = OnboardingViewModel()
     @EnvironmentObject var userManager: UserManager
     @State private var showSplash = true
-    
+    @State private var selectedTab: String = "home"  // <-- add this
+
     var body: some View {
         ZStack {
             BackgroundGradient()
-            
+
             if showSplash {
                 SplashView()
                     .transition(.opacity)
@@ -24,7 +24,18 @@ struct LandingView: View {
                     OnboardingFlowView()
                         .environmentObject(viewModel)
                 } else if userManager.isLoggedIn {
-                    ProfileScreen()
+                    // Use a switch based on selectedTab
+                    Group {
+                        switch selectedTab {
+                        case "people":
+                            PeoplePageView(selectedTab: $selectedTab)
+                        case "profile":
+                            ProfileScreen(selectedTab: $selectedTab)
+                        default:
+                            ProfileScreen(selectedTab: $selectedTab)
+                        }
+                    }
+                    .environmentObject(userManager)
                 } else {
                     WelcomeScreen()
                 }
@@ -43,3 +54,5 @@ struct LandingView: View {
         }
     }
 }
+
+
