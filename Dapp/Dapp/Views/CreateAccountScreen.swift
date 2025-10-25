@@ -3,12 +3,14 @@ import SwiftUI
 struct CreateAccountScreen: View {
     @Environment(\.presentationMode) var presentationMode
     @EnvironmentObject var userManager: UserManager
+    @EnvironmentObject var firebaseAuthManager: FirebaseAuthManager
     
     @State private var profileImage: UIImage?
     @State private var gender = "Male"
     @State private var firstName = ""
     @State private var lastName = ""
     @State private var username = ""
+    @State private var email = ""
     @State private var age = 18
     @State private var studyProgram = ""
     @State private var height = 170
@@ -22,6 +24,7 @@ struct CreateAccountScreen: View {
     @State private var showInfoPopup = false
     @State private var showError = false
     @State private var errorMessage = ""
+    @State private var isCreating = false
     
     let genderOptions = ["Male", "Female", "Non-binary", "Prefer not to say"]
     let hairLengthOptions = ["Short", "Medium", "Long", "Bald", "Custom"]
@@ -103,6 +106,11 @@ struct CreateAccountScreen: View {
                         CustomTextField(placeholder: "First Name", text: $firstName)
                         CustomTextField(placeholder: "Last Name", text: $lastName)
                         CustomTextField(placeholder: "Username", text: $username)
+                        
+                        CustomTextField(placeholder: "Email", text: $email)
+                            .autocapitalization(.none)
+                            .keyboardType(.emailAddress)
+                        
                         CustomTextField(placeholder: "Password", text: $password, isSecure: true)
                         CustomTextField(placeholder: "Confirm Password", text: $confirmPassword, isSecure: true)
                         
@@ -285,17 +293,23 @@ struct CreateAccountScreen: View {
                         Button(action: {
                             createAccount()
                         }) {
-                            Text("Create Account")
-                                .font(.system(size: 20, weight: .bold))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 18)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 30)
-                                        .stroke(Color.white, lineWidth: 2.5)
-                                )
-                                .padding(.horizontal, 30)
+                            if isCreating {
+                                ProgressView()
+                                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                            } else {
+                                Text("Create Account")
+                                    .font(.system(size: 20, weight: .bold))
+                                    .foregroundColor(.white)
+                            }
                         }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 18)
+                        .background(
+                            RoundedRectangle(cornerRadius: 30)
+                                .stroke(Color.white, lineWidth: 2.5)
+                        )
+                        .padding(.horizontal, 30)
+                        .disabled(isCreating)
                         .padding(.vertical, 30)
                     }
                 }
@@ -319,8 +333,16 @@ struct CreateAccountScreen: View {
     func createAccount() {
         showError = false
         
-        if firstName.isEmpty || lastName.isEmpty || username.isEmpty || password.isEmpty {
+        if firstName.isEmpty || lastName.isEmpty || username.isEmpty || email.isEmpty || password.isEmpty {
             errorMessage = "Please fill in all required fields"
+            showError = true
+            return
+        }
+        
+        let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
+        let emailPredicate = NSPredicate(format: "SELF MATCHES %@", emailRegex)
+        if !emailPredicate.evaluate(with: email) {
+            errorMessage = "Please enter a valid email address"
             showError = true
             return
         }
@@ -359,13 +381,10 @@ struct CreateAccountScreen: View {
         
         let finalHairLength = hairLength == "Custom" ? customHairLength : hairLength
         
-        let salt = PasswordHasher.generateSalt()
-        let hashedPassword = PasswordHasher.hashPassword(password, salt: salt)
-        
         let newUser = User(
             username: username,
-            passwordHash: hashedPassword,
-            salt: salt,
+            passwordHash: "",
+            salt: "",
             firstName: firstName,
             lastName: lastName,
             age: age,
@@ -377,55 +396,27 @@ struct CreateAccountScreen: View {
             interests: selectedInterests
         )
         
-        userManager.saveUser(newUser)
-        presentationMode.wrappedValue.dismiss()
+        isCreating = true
+        
+        firebaseAuthManager.signUp(email: email, password: password, user: newUser, completion: { success, error in
+            isCreating = false
+            
+            if success {
+                // Also save to local UserManager for backwards compatibility
+                let salt = PasswordHasher.generateSalt()
+                let hashedPassword = PasswordHasher.hashPassword(password, salt: salt)
+                
+                var localUser = newUser
+                localUser.passwordHash = hashedPassword
+                localUser.salt = salt
+                
+                userManager.saveUser(localUser)
+                presentationMode.wrappedValue.dismiss()
+            } else {
+                errorMessage = error ?? "Failed to create account"
+                showError = true
+            }
+        })
     }
 }
 
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
-    
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let result = FlowResult(in: proposal.replacingUnspecifiedDimensions().width, subviews: subviews, spacing: spacing)
-        return result.size
-    }
-    
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let result = FlowResult(in: bounds.width, subviews: subviews, spacing: spacing)
-        for (index, subview) in subviews.enumerated() {
-            subview.place(at: CGPoint(x: bounds.minX + result.positions[index].x, y: bounds.minY + result.positions[index].y), proposal: .unspecified)
-        }
-    }
-    
-    struct FlowResult {
-        var size: CGSize
-        var positions: [CGPoint]
-        
-        init(in width: CGFloat, subviews: Subviews, spacing: CGFloat) {
-            var positions: [CGPoint] = []
-            var size: CGSize = .zero
-            var currentX: CGFloat = 0
-            var currentY: CGFloat = 0
-            var lineHeight: CGFloat = 0
-            
-            for subview in subviews {
-                let subviewSize = subview.sizeThatFits(.unspecified)
-                
-                if currentX + subviewSize.width > width && currentX > 0 {
-                    currentX = 0
-                    currentY += lineHeight + spacing
-                    lineHeight = 0
-                }
-                
-                positions.append(CGPoint(x: currentX, y: currentY))
-                lineHeight = max(lineHeight, subviewSize.height)
-                currentX += subviewSize.width + spacing
-                size.width = max(size.width, currentX - spacing)
-            }
-            
-            size.height = currentY + lineHeight
-            self.size = size
-            self.positions = positions
-        }
-    }
-}

@@ -2,7 +2,8 @@ import SwiftUI
 
 struct ProfileScreen: View {
     @EnvironmentObject var userManager: UserManager
-    @Binding var selectedTab: String
+    @EnvironmentObject var firebaseAuthManager: FirebaseAuthManager
+    @Binding var selectedTab: String // Add this
     @State private var isEditing = false
     @State private var showInfoPopup = false
     
@@ -390,6 +391,7 @@ struct ProfileScreen: View {
     
     private var logoutButton: some View {
         Button(action: {
+            firebaseAuthManager.signOut()
             userManager.logout()
         }) {
             HStack {

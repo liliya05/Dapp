@@ -1,22 +1,22 @@
 import SwiftUI
 
 struct PeoplePageView: View {
+    @EnvironmentObject var firebaseAuthManager: FirebaseAuthManager
+    @EnvironmentObject var connectionManager: ConnectionManager
+    @EnvironmentObject var fbConnectionManager: FirebaseConnectionManager
+
     @Binding var selectedTab: String
     @State private var searchText = ""
 
-    // Hardcoded users
-    let users = [
-        User(username: "emmaj", passwordHash: "", salt: "", firstName: "Emma", lastName: "Johnson", age: 22, studyProgram: "Computer Science", height: 165, hairColor: "Brown", hairLength: "Long", gender: "Female", interests: ["Sports", "Books", "Technology"]),
-        User(username: "liamsmith", passwordHash: "", salt: "", firstName: "Liam", lastName: "Smith", age: 24, studyProgram: "Business Administration", height: 178, hairColor: "Blonde", hairLength: "Short", gender: "Male", interests: ["Sports", "Travel", "Music"]),
-        // Add more users if needed
-    ]
-
     var filteredUsers: [User] {
-        if searchText.isEmpty { return users }
-        return users.filter { user in
-            user.fullName.lowercased().contains(searchText.lowercased()) ||
-            user.username.lowercased().contains(searchText.lowercased()) ||
-            user.studyProgram.lowercased().contains(searchText.lowercased())
+        if searchText.isEmpty {
+            return fbConnectionManager.connectedUsers
+        } else {
+            return fbConnectionManager.connectedUsers.filter { user in
+                user.fullName.lowercased().contains(searchText.lowercased()) ||
+                user.username.lowercased().contains(searchText.lowercased()) ||
+                user.studyProgram.lowercased().contains(searchText.lowercased())
+            }
         }
     }
 
@@ -41,15 +41,17 @@ struct PeoplePageView: View {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(.white.opacity(0.6))
                         .font(.system(size: 18))
+
                     TextField("", text: $searchText)
                         .foregroundColor(.white)
                         .font(.system(size: 16))
                         .autocapitalization(.none)
                         .placeholder(when: searchText.isEmpty) {
-                            Text("Search people...")
+                            Text("Search connections...")
                                 .foregroundColor(.white.opacity(0.4))
                                 .font(.system(size: 16))
                         }
+
                     if !searchText.isEmpty {
                         Button(action: { searchText = "" }) {
                             Image(systemName: "xmark.circle.fill")
@@ -66,20 +68,58 @@ struct PeoplePageView: View {
                 .padding(.bottom, 20)
 
                 // User list
-                ScrollView(showsIndicators: false) {
+                if fbConnectionManager.isLoading {
+                    Spacer()
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                        .scaleEffect(1.5)
+                    Spacer()
+                } else if filteredUsers.isEmpty {
+                    Spacer()
                     VStack(spacing: 15) {
-                        ForEach(filteredUsers, id: \.username) { user in
-                            PeopleRowView(user: user)
-                        }
+                        Image(systemName: "person.2.slash")
+                            .font(.system(size: 60))
+                            .foregroundColor(.white.opacity(0.5))
+                        Text("No connections yet")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundColor(.white.opacity(0.7))
+                        Text("Dap up with people in the game\nto add them here!")
+                            .font(.system(size: 15))
+                            .foregroundColor(.white.opacity(0.5))
+                            .multilineTextAlignment(.center)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 20) // Space for BottomNavBar
+                    Spacer()
+                } else {
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 15) {
+                            ForEach(filteredUsers, id: \.username) { user in
+                                PeopleRowView(user: user)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 100)
+                    }
                 }
 
-                // Bottom nav bar
+                Spacer()
+            }
+
+            VStack {
+                Spacer()
                 BottomNavBar(selectedTab: $selectedTab)
+                    .padding(.bottom, 20)
             }
         }
         .navigationBarHidden(true)
+        .onAppear {
+            if let myUID = firebaseAuthManager.currentFirebaseUser?.uid {
+                fbConnectionManager.fetchConnectedUsersDetails(myUID: myUID) { _ in }
+                fbConnectionManager.startListeningToConnections(myUID: myUID)
+            }
+        }
+        .onDisappear {
+            fbConnectionManager.stopListening()
+        }
     }
 }
+
