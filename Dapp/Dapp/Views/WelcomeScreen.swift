@@ -4,35 +4,39 @@
 //
 //  Created by Ivaila Yacheva
 
-
 import SwiftUI
 
 struct WelcomeScreen: View {
     @EnvironmentObject var userManager: UserManager
-    @State private var username = ""
+    @EnvironmentObject var firebaseAuthManager: FirebaseAuthManager
+    
+    @State private var email = ""
     @State private var password = ""
     @State private var showCreateAccount = false
     @State private var showError = false
     @State private var errorMessage = ""
+    @State private var navigateToProfile = false
+    @State private var selectedTab = "profile"
+    @State private var isLoggedIn = false
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 BackgroundGradient()
                 
                 VStack(spacing: 0) {
                     Spacer()
-                    
-                    Text("Welcome\nback !")
+                    Text("Welcome\nback!")
                         .font(.system(size: 50, weight: .bold))
                         .foregroundColor(.white)
-                        .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 30)
                         .padding(.bottom, 100)
                     
-                    CustomTextField(placeholder: "Username", text: $username)
+                    CustomTextField(placeholder: "Email", text: $email)
                         .padding(.bottom, 35)
+                        .autocapitalization(.none)
+                        .keyboardType(.emailAddress)
                     
                     CustomTextField(placeholder: "Password", text: $password, isSecure: true)
                         .padding(.bottom, 50)
@@ -43,78 +47,60 @@ struct WelcomeScreen: View {
                                 .foregroundColor(Color(hex: "FF6B6B"))
                             Text(errorMessage)
                                 .foregroundColor(Color(hex: "FF6B6B"))
-                                .font(.system(size: 13, weight: .semibold))
                         }
-                        .padding(.horizontal, 25)
-                        .padding(.vertical, 14)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(Color(hex: "FF6B6B").opacity(0.15))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color(hex: "FF6B6B").opacity(0.3), lineWidth: 1)
-                                )
-                        )
-                        .padding(.horizontal, 30)
-                        .padding(.bottom, 25)
+                        .padding()
                     }
                     
-                    Button(action: {
+                    Button("Login") {
                         handleLogin()
-                    }) {
-                        Text("Login")
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 18)
-                            .background(
-                                RoundedRectangle(cornerRadius: 30)
-                                    .stroke(Color.white, lineWidth: 2.5)
-                            )
-                            .padding(.horizontal, 30)
                     }
-                    .padding(.bottom, 28)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(RoundedRectangle(cornerRadius: 30).stroke(Color.white, lineWidth: 2.5))
+                    .padding(.horizontal, 30)
                     
                     NavigationLink(
-                        destination: CreateAccountScreen(),
-                        isActive: $showCreateAccount
-                    ) {
-                        Button(action: {
-                            showCreateAccount = true
-                        }) {
-                            Text("Create a New Account")
-                                .foregroundColor(.white)
-                                .font(.system(size: 15, weight: .semibold))
-                                .underline()
-                        }
-                    }
+                        "",
+                        destination: ProfileScreen(selectedTab: $selectedTab)
+                            .environmentObject(userManager)
+                            .environmentObject(firebaseAuthManager),
+                        isActive: $navigateToProfile
+                    )
+                    .hidden()
                     
                     Spacer()
-                    Spacer()
                 }
+                .onChange(of: firebaseAuthManager.isAuthenticated) { newValue in
+                    if newValue {
+                        navigateToProfile = true
+                    }
+                }
+                .onChange(of: firebaseAuthManager.currentFirebaseUser) { user in
+                            if user != nil {
+                                navigateToProfile = true
+                            }
+                        }
             }
-            .navigationBarHidden(true)
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     func handleLogin() {
         showError = false
         
-        if username.isEmpty || password.isEmpty {
+        if email.isEmpty || password.isEmpty {
             errorMessage = "Please fill in all fields"
-            withAnimation {
-                showError = true
-            }
+            showError = true
             return
         }
         
-        if userManager.login(username: username, password: password) {
-        } else {
-            errorMessage = "Invalid username or password"
-            withAnimation {
+        firebaseAuthManager.signIn(email: email, password: password) { success, error in
+            if !success {
+                errorMessage = error ?? "Invalid email or password"
                 showError = true
             }
+            // No need to navigate manually; RootView will detect isAuthenticated
         }
     }
 }
