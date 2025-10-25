@@ -10,13 +10,8 @@ struct LandingView: View {
     @StateObject private var viewModel = OnboardingViewModel()
     @EnvironmentObject var userManager: UserManager
     @State private var showSplash = true
-<<<<<<< HEAD
     @State private var tutorialCompleted = false
     
-=======
-    @State private var selectedTab: String = "home"  // <-- add this
-
->>>>>>> origin/People
     var body: some View {
         ZStack {
             BackgroundGradient()
@@ -24,36 +19,14 @@ struct LandingView: View {
             if showSplash {
                 SplashView()
                     .transition(.opacity)
-            } else if !tutorialCompleted {
+            } else if !viewModel.hasCompletedOnboarding {
                 OnboardingFlowView()
                     .environmentObject(viewModel)
             } else if userManager.isLoggedIn {
                 MainTabView()
                     .environmentObject(userManager)
             } else {
-<<<<<<< HEAD
                 WelcomeScreen()
-=======
-                if !viewModel.hasCompletedOnboarding {
-                    OnboardingFlowView()
-                        .environmentObject(viewModel)
-                } else if userManager.isLoggedIn {
-                    // Use a switch based on selectedTab
-                    Group {
-                        switch selectedTab {
-                        case "people":
-                            PeoplePageView(selectedTab: $selectedTab)
-                        case "profile":
-                            ProfileScreen(selectedTab: $selectedTab)
-                        default:
-                            ProfileScreen(selectedTab: $selectedTab)
-                        }
-                    }
-                    .environmentObject(userManager)
-                } else {
-                    WelcomeScreen()
-                }
->>>>>>> origin/People
             }
         }
         .onAppear {
@@ -75,5 +48,3 @@ struct LandingView: View {
         }
     }
 }
-
-
