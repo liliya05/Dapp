@@ -4,11 +4,9 @@ struct PeoplePageView: View {
     @Binding var selectedTab: String
     @State private var searchText = ""
 
-    // Hardcoded users
     let users = [
         User(username: "emmaj", passwordHash: "", salt: "", firstName: "Emma", lastName: "Johnson", age: 22, studyProgram: "Computer Science", height: 165, hairColor: "Brown", hairLength: "Long", gender: "Female", interests: ["Sports", "Books", "Technology"]),
         User(username: "liamsmith", passwordHash: "", salt: "", firstName: "Liam", lastName: "Smith", age: 24, studyProgram: "Business Administration", height: 178, hairColor: "Blonde", hairLength: "Short", gender: "Male", interests: ["Sports", "Travel", "Music"]),
-        // Add more users if needed
     ]
 
     var filteredUsers: [User] {
@@ -25,7 +23,6 @@ struct PeoplePageView: View {
             BackgroundGradient()
 
             VStack(spacing: 0) {
-                // Header
                 HStack {
                     Text("People")
                         .font(.system(size: 32, weight: .bold))
@@ -36,7 +33,6 @@ struct PeoplePageView: View {
                 .padding(.top, 60)
                 .padding(.bottom, 20)
 
-                // Search bar
                 HStack {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(.white.opacity(0.6))
@@ -65,7 +61,6 @@ struct PeoplePageView: View {
                 .padding(.horizontal, 30)
                 .padding(.bottom, 20)
 
-                // User list
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 15) {
                         ForEach(filteredUsers, id: \.username) { user in
@@ -73,11 +68,8 @@ struct PeoplePageView: View {
                         }
                     }
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 20) // Space for BottomNavBar
+                    .padding(.bottom, 20)
                 }
-
-                // Bottom nav bar
-                BottomNavBar(selectedTab: $selectedTab)
             }
         }
         .navigationBarHidden(true)

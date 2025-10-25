@@ -2,7 +2,7 @@
 //  BottomNavBar.swift
 //  Dapp
 //
-//  Created by Ivaila Yacheva 
+//  Created by Ivaila Yacheva
 //
 
 import SwiftUI
@@ -52,6 +52,15 @@ struct BottomNavBar: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 20)
-        .background(Color(red: 0.15, green: 0.08, blue: 0.25))
+        .background(
+            LinearGradient(
+                gradient: Gradient(colors: [
+                    Color(hex: "1a0a2e").opacity(0.95),
+                    Color(hex: "0A0015")
+                ]),
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
     }
 }
