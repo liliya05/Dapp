@@ -5,7 +5,6 @@
 //  Created by Ivaila Yacheva on 23.10.25.
 //
 
-
 import SwiftUI
 
 struct MainTabView: View {
@@ -19,11 +18,11 @@ struct MainTabView: View {
                 Group {
                     switch selectedTab {
                     case "people":
-                        PeopleScreenPlaceholder()
+                        PeoplePageView(selectedTab: $selectedTab)
                     case "game":
                         GameLobbyScreen()
                     case "profile":
-                        ProfileScreen()
+                        ProfileScreen(selectedTab: $selectedTab)
                     default:
                         GameLobbyScreen()
                     }

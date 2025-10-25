@@ -1,3 +1,10 @@
+//
+//  PeoplePageView.swift
+//  Dapp
+//
+//  Created by Liliya Uzunova
+//
+
 import SwiftUI
 
 struct PeoplePageView: View {
@@ -19,59 +26,55 @@ struct PeoplePageView: View {
     }
 
     var body: some View {
-        ZStack {
-            BackgroundGradient()
+        VStack(spacing: 0) {
+            HStack {
+                Text("People")
+                    .font(.system(size: 32, weight: .bold))
+                    .foregroundColor(.white)
+                Spacer()
+            }
+            .padding(.horizontal, 30)
+            .padding(.top, 60)
+            .padding(.bottom, 20)
 
-            VStack(spacing: 0) {
-                HStack {
-                    Text("People")
-                        .font(.system(size: 32, weight: .bold))
-                        .foregroundColor(.white)
-                    Spacer()
-                }
-                .padding(.horizontal, 30)
-                .padding(.top, 60)
-                .padding(.bottom, 20)
-
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.white.opacity(0.6))
-                        .font(.system(size: 18))
-                    TextField("", text: $searchText)
-                        .foregroundColor(.white)
-                        .font(.system(size: 16))
-                        .autocapitalization(.none)
-                        .placeholder(when: searchText.isEmpty) {
-                            Text("Search people...")
-                                .foregroundColor(.white.opacity(0.4))
-                                .font(.system(size: 16))
-                        }
-                    if !searchText.isEmpty {
-                        Button(action: { searchText = "" }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.white.opacity(0.6))
-                                .font(.system(size: 18))
-                        }
+            HStack {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.white.opacity(0.6))
+                    .font(.system(size: 18))
+                TextField("", text: $searchText)
+                    .foregroundColor(.white)
+                    .font(.system(size: 16))
+                    .autocapitalization(.none)
+                    .placeholder(when: searchText.isEmpty) {
+                        Text("Search people...")
+                            .foregroundColor(.white.opacity(0.4))
+                            .font(.system(size: 16))
                     }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .background(Color.white.opacity(0.15))
-                .cornerRadius(12)
-                .padding(.horizontal, 30)
-                .padding(.bottom, 20)
-
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 15) {
-                        ForEach(filteredUsers, id: \.username) { user in
-                            PeopleRowView(user: user)
-                        }
+                if !searchText.isEmpty {
+                    Button(action: { searchText = "" }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.white.opacity(0.6))
+                            .font(.system(size: 18))
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 20)
                 }
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Color.white.opacity(0.15))
+            .cornerRadius(12)
+            .padding(.horizontal, 30)
+            .padding(.bottom, 20)
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 15) {
+                    ForEach(filteredUsers, id: \.username) { user in
+                        PeopleRowView(user: user)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
+                .padding(.bottom, 100)
+            }
         }
-        .navigationBarHidden(true)
     }
 }

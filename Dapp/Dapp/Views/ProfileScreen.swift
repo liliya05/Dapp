@@ -1,5 +1,5 @@
 //
-//  EditProfileScreen.swift
+//  ProfileScreen.swift
 //  Dapp
 //
 //  Created by Ivaila Yacheva
@@ -7,146 +7,111 @@
 
 import SwiftUI
 
-struct EditProfileScreen: View {
+struct ProfileScreen: View {
     @EnvironmentObject var userManager: UserManager
-    @Environment(\.presentationMode) var presentationMode
-    
-    @State private var firstName = ""
-    @State private var lastName = ""
-    @State private var age = ""
-    @State private var studyProgram = ""
-    @State private var height = ""
-    @State private var hairColor = ""
-    @State private var hairLength = ""
-    @State private var gender = ""
-    @State private var selectedImage: UIImage?
-    @State private var showError = false
-    @State private var errorMessage = ""
-    
+    @Binding var selectedTab: String
+    @State private var showEditProfile = false
+    @State private var showLogoutConfirm = false
+
     var body: some View {
-        ZStack {
-            BackgroundGradient()
-            
+        ScrollView {
             VStack(spacing: 0) {
-                HStack {
-                    Button(action: {
-                        presentationMode.wrappedValue.dismiss()
-                    }) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 16, weight: .semibold))
-                            Text("Cancel")
-                                .font(.system(size: 17))
-                        }
+                Spacer()
+                    .frame(height: 80)
+
+                Text("Profile")
+                    .font(.system(size: 46, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 30)
+                    .padding(.bottom, 30)
+
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.3))
+                        .frame(width: 120, height: 120)
+
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 50))
                         .foregroundColor(.white)
-                    }
-                    .padding(.leading, 20)
-                    
-                    Spacer()
-                    
-                    Button(action: {
-                        saveProfile()
-                    }) {
-                        Text("Save")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundColor(.white)
-                    }
-                    .padding(.trailing, 20)
                 }
-                .padding(.top, 20)
-                .padding(.bottom, 20)
-                
-                ScrollView {
-                    VStack(spacing: 25) {
-                        Text("Edit Profile")
-                            .font(.system(size: 32, weight: .bold))
-                            .foregroundColor(.white)
-                            .padding(.bottom, 10)
-                        
-                        // Profile Photo
-                        PhotoPicker(selectedImage: $selectedImage)
-                            .padding(.bottom, 20)
-                        
-                        // Form Fields
-                        VStack(spacing: 20) {
-                            CustomTextField(placeholder: "First Name", text: $firstName)
-                            CustomTextField(placeholder: "Last Name", text: $lastName)
-                            CustomTextField(placeholder: "Age", text: $age)
-                            CustomTextField(placeholder: "Study Program", text: $studyProgram)
-                            CustomTextField(placeholder: "Height (cm)", text: $height)
-                            CustomTextField(placeholder: "Hair Color", text: $hairColor)
-                            CustomTextField(placeholder: "Hair Length", text: $hairLength)
-                            CustomTextField(placeholder: "Gender", text: $gender)
-                        }
-                        
-                        if showError {
-                            Text(errorMessage)
-                                .foregroundColor(.red)
-                                .font(.system(size: 14))
-                                .padding()
-                        }
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 25)
+
+                Button(action: {
+                    showEditProfile = true
+                }) {
+                    Text("Edit")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(width: 140, height: 50)
+                        .background(
+                            RoundedRectangle(cornerRadius: 25)
+                                .stroke(Color.white, lineWidth: 2)
+                        )
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 35)
+
+                if let user = userManager.currentUser {
+                    VStack(alignment: .leading, spacing: 20) {
+                        ProfileInfoRow(label: "Gender", value: user.gender)
+                        ProfileInfoRow(label: "Name", value: user.fullName)
+                        ProfileInfoRow(label: "Username", value: user.username)
+                        ProfileInfoRow(label: "Age", value: "\(user.age)")
+                        ProfileInfoRow(label: "Study Program", value: user.studyProgram)
+                        ProfileInfoRow(label: "Height", value: "\(user.height) cm")
+                        ProfileInfoRow(label: "Hair", value: "\(user.hairColor), \(user.hairLength)")
                     }
                     .padding(.horizontal, 30)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 30)
                 }
+
+                Button(action: {
+                    showLogoutConfirm = true
+                }) {
+                    Text("Logout")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 30)
+                        .padding(.vertical, 12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 20)
+                                .stroke(Color.white.opacity(0.5), lineWidth: 1.5)
+                        )
+                }
+                .padding(.bottom, 40)
             }
         }
-        .onAppear {
-            loadCurrentUserData()
+        .sheet(isPresented: $showEditProfile) {
+            EditProfileScreen()
+        }
+        .alert("Logout", isPresented: $showLogoutConfirm) {
+            Button("Cancel", role: .cancel) {}
+            Button("Logout", role: .destructive) {
+                userManager.logout()
+            }
+        } message: {
+            Text("Are you sure you want to logout?")
         }
     }
+}
+
+struct ProfileInfoRow: View {
+    let label: String
+    let value: String
     
-    private func loadCurrentUserData() {
-        guard let user = userManager.currentUser else { return }
-        
-        firstName = user.firstName
-        lastName = user.lastName
-        age = "\(user.age)"
-        studyProgram = user.studyProgram
-        height = "\(user.height)"
-        hairColor = user.hairColor
-        hairLength = user.hairLength
-        gender = user.gender
-    }
-    
-    private func saveProfile() {
-        guard !firstName.isEmpty, !lastName.isEmpty else {
-            errorMessage = "First and last name are required"
-            showError = true
-            return
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(label)
+                .font(.system(size: 14))
+                .foregroundColor(.white.opacity(0.6))
+            
+            Text(value)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundColor(.white)
         }
-        
-        guard let ageInt = Int(age), ageInt > 0 else {
-            errorMessage = "Please enter a valid age"
-            showError = true
-            return
-        }
-        
-        guard let heightInt = Int(height), heightInt > 0 else {
-            errorMessage = "Please enter a valid height"
-            showError = true
-            return
-        }
-        
-        guard let currentUser = userManager.currentUser else { return }
-        
-        let updatedUser = User(
-            username: currentUser.username,
-            passwordHash: currentUser.passwordHash,
-            salt: currentUser.salt,
-            firstName: firstName,
-            lastName: lastName,
-            age: ageInt,
-            studyProgram: studyProgram,
-            height: heightInt,
-            hairColor: hairColor,
-            hairLength: hairLength,
-            gender: gender,
-            interests: currentUser.interests
-        )
-        
-        userManager.updateUser(updatedUser)
-        
-        presentationMode.wrappedValue.dismiss()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 8)
     }
 }
