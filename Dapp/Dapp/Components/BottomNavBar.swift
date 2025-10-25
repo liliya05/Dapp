@@ -5,6 +5,7 @@
 //  Created by Ivaila Yacheva 
 //
 
+
 import SwiftUI
 
 struct BottomNavBar: View {
@@ -26,11 +27,11 @@ struct BottomNavBar: View {
             Spacer()
             
             Button(action: {
-                selectedTab = "home"
+                selectedTab = "game"
             }) {
-                Image(systemName: selectedTab == "home" ? "house.fill" : "house")
+                Image(systemName: selectedTab == "game" ? "gamecontroller.fill" : "gamecontroller")
                     .font(.system(size: 26, weight: .medium))
-                    .foregroundColor(selectedTab == "home" ? .white : .white.opacity(0.5))
+                    .foregroundColor(selectedTab == "game" ? .white : .white.opacity(0.5))
                     .frame(width: 60, height: 50)
             }
             

@@ -11,6 +11,7 @@ struct LandingView: View {
     @StateObject private var viewModel = OnboardingViewModel()
     @EnvironmentObject var userManager: UserManager
     @State private var showSplash = true
+    @State private var tutorialCompleted = false
     
     var body: some View {
         ZStack {
@@ -19,25 +20,30 @@ struct LandingView: View {
             if showSplash {
                 SplashView()
                     .transition(.opacity)
+            } else if !tutorialCompleted {
+                OnboardingFlowView()
+                    .environmentObject(viewModel)
+            } else if userManager.isLoggedIn {
+                MainTabView()
+                    .environmentObject(userManager)
             } else {
-                if !viewModel.hasCompletedOnboarding {
-                    OnboardingFlowView()
-                        .environmentObject(viewModel)
-                } else if userManager.isLoggedIn {
-                    ProfileScreen()
-                } else {
-                    WelcomeScreen()
-                }
+                WelcomeScreen()
             }
         }
         .onAppear {
-            // Load onboarding status
-            viewModel.hasCompletedOnboarding = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+            tutorialCompleted = false
             
-            // Show splash for 2 seconds
+            // splash for 2 seconds
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                 withAnimation(.easeInOut(duration: 0.5)) {
                     showSplash = false
+                }
+            }
+        }
+        .onChange(of: viewModel.hasCompletedOnboarding) { completed in
+            if completed {
+                withAnimation {
+                    tutorialCompleted = true
                 }
             }
         }

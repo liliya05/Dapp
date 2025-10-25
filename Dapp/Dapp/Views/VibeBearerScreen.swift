@@ -1,0 +1,180 @@
+//
+//  VibeBearerScreen.swift
+//  Dapp
+//
+//  Created by Ivaila Yacheva on 23.10.25.
+//
+
+import SwiftUI
+
+struct VibeBearerScreen: View {
+    @StateObject private var gameData = MockGameData.shared
+    @StateObject private var connectionManager = NearbyConnectionManager.shared
+    @State private var hintText = ""
+    @State private var gameStarted = false
+    @State private var showConnectionSuccess = false
+    @State private var timerTick = 0
+    
+    var body: some View {
+        ZStack {
+            BackgroundGradient()
+            
+            VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+                    Button(action: {
+                        connectionManager.stopAdvertising()
+                        gameData.leaveGame()
+                    }) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 14, weight: .bold))
+                            Text("Leave Game")
+                                .font(.system(size: 15, weight: .semibold))
+                        }
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 20)
+                                .fill(Color.white.opacity(0.2))
+                        )
+                    }
+                    .padding(.trailing, 20)
+                    .padding(.top, 20)
+                }
+                
+                if !gameStarted {
+                    VStack(spacing: 0) {
+                        Spacer()
+                        
+                        Text("You are the\nvibe bearer")
+                            .font(.system(size: 46, weight: .bold))
+                            .foregroundColor(.white)
+                            .multilineTextAlignment(.center)
+                            .padding(.bottom, 80)
+                        
+                        Text("Type something specific for\nyour appearance today :")
+                            .font(.system(size: 15))
+                            .foregroundColor(.white.opacity(0.8))
+                            .multilineTextAlignment(.center)
+                            .padding(.bottom, 30)
+                        
+                        TextField("", text: $hintText)
+                            .placeholder(when: hintText.isEmpty) {
+                                Text("hint")
+                                    .foregroundColor(.white.opacity(0.4))
+                            }
+                            .foregroundColor(.white)
+                            .font(.system(size: 18))
+                            .multilineTextAlignment(.center)
+                            .padding()
+                            .frame(width: 280)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                            )
+                            .padding(.bottom, 60)
+                        
+                        Button(action: {
+                            gameStarted = true
+                            connectionManager.startAdvertising()
+                        }) {
+                            Text("Start game")
+                                .font(.system(size: 20, weight: .semibold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 40)
+                                .padding(.vertical, 15)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 25)
+                                        .stroke(Color.white, lineWidth: 2)
+                                )
+                        }
+                        
+                        Spacer()
+                        
+                        Text("\(gameData.timeRemainingFormatted) remaining")
+                            .font(.system(size: 14))
+                            .foregroundColor(.white.opacity(0.6))
+                            .padding(.bottom, 40)
+                            .id(timerTick)
+                    }
+                } else {
+                    VStack(spacing: 0) {
+                        Spacer()
+                        
+                        Text("Walk around and\nfind people")
+                            .font(.system(size: 38, weight: .bold))
+                            .foregroundColor(.white)
+                            .multilineTextAlignment(.center)
+                            .padding(.bottom, 100)
+                        
+                        if connectionManager.nearbyPeersFound > 0 {
+                            Button(action: {
+                                showConnectionSuccess = true
+                                connectionManager.sendDapUp()
+                            }) {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "hand.wave.fill")
+                                        .font(.system(size: 24))
+                                    Text("Dap Up")
+                                        .font(.system(size: 22, weight: .bold))
+                                }
+                                .foregroundColor(.white)
+                                .frame(width: 200, height: 70)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 35)
+                                        .fill(Color.white.opacity(0.2))
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 35)
+                                        .stroke(Color.white, lineWidth: 2.5)
+                                )
+                            }
+                            .padding(.bottom, 40)
+                        }
+                        
+                        Text("Looking for nearby players...")
+                            .font(.system(size: 15))
+                            .foregroundColor(.white.opacity(0.7))
+                        
+                        Spacer()
+                        
+                        Text("\(gameData.timeRemainingFormatted) remaining")
+                            .font(.system(size: 14))
+                            .foregroundColor(.white.opacity(0.6))
+                            .padding(.bottom, 40)
+                            .id(timerTick)
+                    }
+                }
+            }
+            
+            if showConnectionSuccess {
+                ConnectionSuccessView(isShowing: $showConnectionSuccess)
+            }
+        }
+        .onAppear {
+            connectionManager.startAdvertising()
+            startTimer()
+        }
+    }
+    
+    func startTimer() {
+        Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+            timerTick += 1
+        }
+    }
+}
+
+extension View {
+    func placeholder<Content: View>(
+        when shouldShow: Bool,
+        alignment: Alignment = .leading,
+        @ViewBuilder placeholder: () -> Content) -> some View {
+        
+        ZStack(alignment: alignment) {
+            placeholder().opacity(shouldShow ? 1 : 0)
+            self
+        }
+    }
+}

@@ -15,11 +15,11 @@ struct OnboardingFlowView: View {
             BackgroundGradient()
             
             VStack(spacing: 0) {
-                // Skip button
                 HStack {
                     Spacer()
                     if viewModel.currentStep < 2 {
                         Button(action: {
+                            print("Skip tapped")
                             viewModel.skipOnboarding()
                         }) {
                             Text("Skip")
@@ -32,7 +32,6 @@ struct OnboardingFlowView: View {
                 }
                 .frame(height: 60)
                 
-                // Main content with custom page indicator
                 ZStack {
                     TabView(selection: $viewModel.currentStep) {
                         ForEach(viewModel.steps) { step in
@@ -42,7 +41,6 @@ struct OnboardingFlowView: View {
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
                     
-                    // Custom page indicator
                     VStack {
                         Spacer()
                         
@@ -57,10 +55,10 @@ struct OnboardingFlowView: View {
                     }
                 }
                 
-                // Navigation buttons
                 HStack(spacing: 20) {
                     if viewModel.currentStep > 0 {
                         Button(action: {
+                            print("Back tapped")
                             withAnimation {
                                 viewModel.previousStep()
                             }
@@ -81,6 +79,7 @@ struct OnboardingFlowView: View {
                     Spacer()
                     
                     Button(action: {
+                        print("Next/Done tapped - current step: \(viewModel.currentStep)")
                         withAnimation {
                             viewModel.nextStep()
                         }
@@ -88,8 +87,10 @@ struct OnboardingFlowView: View {
                         HStack(spacing: 6) {
                             Text(viewModel.currentStep == 2 ? "Done" : "Next")
                                 .font(.system(size: 17, weight: .medium))
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
+                            if viewModel.currentStep < 2 {
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 14, weight: .semibold))
+                            }
                         }
                         .foregroundColor(.white)
                     }

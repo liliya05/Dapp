@@ -107,6 +107,9 @@
 			);
 			mainGroup = 60CD50022EA8FB47006AE2BA;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				6096A8642EAA3007009D1695 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 60CD500C2EA8FB47006AE2BA /* Products */;
 			projectDirPath = "";
@@ -264,8 +267,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KBM4W65K3B;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Dapp/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = Privacy;
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Dapp uses Bluetooth to detect nearby players";
+				INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "Dapp uses Bluetooth to connect with nearby players";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Dapp needs local network access to find nearby players";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -291,8 +300,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KBM4W65K3B;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Dapp/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = Privacy;
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Dapp uses Bluetooth to detect nearby players";
+				INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "Dapp uses Bluetooth to connect with nearby players";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Dapp needs local network access to find nearby players";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -333,6 +348,17 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		6096A8642EAA3007009D1695 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.4.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
 	};
 	rootObject = 60CD50032EA8FB47006AE2BA /* Project object */;
 }

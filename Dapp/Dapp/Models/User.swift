@@ -15,7 +15,7 @@ struct User: Codable {
     var lastName: String
     var age: Int
     var studyProgram: String
-    var height: Int // in cm
+    var height: Int 
     var hairColor: String
     var hairLength: String
     var gender: String

@@ -18,8 +18,7 @@ class OnboardingViewModel: ObservableObject {
     let steps = OnboardingStep.steps
     
     init() {
-        // Load saved onboarding status
-        hasCompletedOnboarding = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+        hasCompletedOnboarding = false
     }
     
     var isLastStep: Bool {
@@ -48,7 +47,7 @@ class OnboardingViewModel: ObservableObject {
     }
     
     private func completeOnboarding() {
+        print("✅ Onboarding completed!")
         hasCompletedOnboarding = true
-        UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
     }
 }
