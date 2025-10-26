@@ -2,34 +2,29 @@
 //  ConnectionSuccessView.swift
 //  Dapp
 //
-//  Created by Ivaila Yacheva on 23.10.25.
+//  Created by Liliya Uzunova on 26.10.25.
 //
 
 import SwiftUI
 
 struct ConnectionSuccessView: View {
     @Binding var isShowing: Bool
-    @State private var scale: CGFloat = 0.8
-    @State private var opacity: Double = 0
     
     var body: some View {
         ZStack {
             Color.black.opacity(0.7)
                 .ignoresSafeArea()
             
-            VStack(spacing: 30) {
-                Text("You passed\nthe vibe.")
-                    .font(.system(size: 32, weight: .bold))
-                    .foregroundColor(.white)
-                    .multilineTextAlignment(.center)
-                
-                Image(systemName: "figure.2.arms.open")
+            VStack(spacing: 25) {
+                Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 80))
-                    .foregroundColor(.white)
-                    .scaleEffect(scale)
-                    .opacity(opacity)
+                    .foregroundColor(.green)
                 
-                Text("Dap up\nto continue")
+                Text("Connection Made!")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundColor(.white)
+                
+                Text("You're now connected.\nCheck your People page!")
                     .font(.system(size: 16))
                     .foregroundColor(.white.opacity(0.9))
                     .multilineTextAlignment(.center)
@@ -37,20 +32,20 @@ struct ConnectionSuccessView: View {
                 Button(action: {
                     isShowing = false
                 }) {
-                    Text("Next")
-                        .font(.system(size: 20, weight: .bold))
+                    Text("Continue")
+                        .font(.system(size: 18, weight: .semibold))
                         .foregroundColor(.white)
-                        .frame(width: 160, height: 60)
+                        .frame(width: 180, height: 50)
                         .background(
-                            RoundedRectangle(cornerRadius: 30)
-                                .stroke(Color.white, lineWidth: 2.5)
+                            RoundedRectangle(cornerRadius: 25)
+                                .stroke(Color.white, lineWidth: 2)
                         )
                 }
                 .padding(.top, 10)
             }
-            .padding(50)
+            .padding(40)
             .background(
-                RoundedRectangle(cornerRadius: 35)
+                RoundedRectangle(cornerRadius: 30)
                     .fill(
                         LinearGradient(
                             gradient: Gradient(colors: [
@@ -63,15 +58,15 @@ struct ConnectionSuccessView: View {
                     )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 35)
-                    .stroke(Color.white.opacity(0.3), lineWidth: 2)
+                RoundedRectangle(cornerRadius: 30)
+                    .stroke(Color.white.opacity(0.3), lineWidth: 1.5)
             )
-            .shadow(color: .black.opacity(0.5), radius: 40)
+            .shadow(color: .black.opacity(0.5), radius: 30)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) {
-                scale = 1.0
-                opacity = 1.0
+            // Auto dismiss after 3 seconds
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                isShowing = false
             }
         }
     }

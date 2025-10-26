@@ -5,16 +5,17 @@
 //  Created by Ivaila Yacheva on 23.10.25.
 //
 
-
 import SwiftUI
+import FirebaseAuth
 
 struct VibeSeekerScreen: View {
-    @StateObject private var gameData = MockGameData.shared
-    @StateObject private var connectionManager = NearbyConnectionManager.shared
+    @ObservedObject private var gameData = GameData.shared
+    @ObservedObject private var connectionManager = NearbyConnectionManager.shared
     @State private var proximityLevel = "Cold"
     @State private var showConnectionSuccess = false
     @State private var showIceBreaker = false
     @State private var timerTick = 0
+    @State private var connectionMadeWith: String?
     
     var body: some View {
         ZStack {
@@ -25,7 +26,8 @@ struct VibeSeekerScreen: View {
                     Spacer()
                     Button(action: {
                         connectionManager.stopBrowsing()
-                        gameData.leaveGame()
+                        connectionManager.disconnectAll()
+                        gameData.leaveGame(username: getCurrentUserId()!)
                     }) {
                         HStack(spacing: 6) {
                             Image(systemName: "xmark")
@@ -85,31 +87,37 @@ struct VibeSeekerScreen: View {
                     .padding(.bottom, 40)
                 
                 if connectionManager.nearbyPeersFound > 0 {
-                    Button(action: {
-                        showIceBreaker = true
-                    }) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "hand.wave.fill")
-                                .font(.system(size: 24))
-                            Text("Dap Up")
-                                .font(.system(size: 22, weight: .bold))
+                    VStack(spacing: 10) {
+                        Text("\(connectionManager.nearbyPeersFound) \(connectionManager.nearbyPeersFound == 1 ? "person" : "people") nearby")
+                            .font(.system(size: 14))
+                            .foregroundColor(.white.opacity(0.7))
+                        
+                        Button(action: {
+                            showIceBreaker = true
+                        }) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "hand.wave.fill")
+                                    .font(.system(size: 24))
+                                Text("Dap Up")
+                                    .font(.system(size: 22, weight: .bold))
+                            }
+                            .foregroundColor(.white)
+                            .frame(width: 200, height: 70)
+                            .background(
+                                RoundedRectangle(cornerRadius: 35)
+                                    .fill(Color.white.opacity(0.2))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 35)
+                                    .stroke(Color.white, lineWidth: 2.5)
+                            )
                         }
-                        .foregroundColor(.white)
-                        .frame(width: 200, height: 70)
-                        .background(
-                            RoundedRectangle(cornerRadius: 35)
-                                .fill(Color.white.opacity(0.2))
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 35)
-                                .stroke(Color.white, lineWidth: 2.5)
-                        )
                     }
                 }
                 
                 Spacer()
                 
-                Text("\(gameData.timeRemainingFormatted) remaining")
+                Text("\(formattedTimeRemaining()) remaining")
                     .font(.system(size: 14))
                     .foregroundColor(.white.opacity(0.6))
                     .padding(.bottom, 40)
@@ -118,8 +126,8 @@ struct VibeSeekerScreen: View {
             
             if showIceBreaker {
                 IceBreakerPopup(isShowing: $showIceBreaker, onComplete: {
-                    showConnectionSuccess = true
                     connectionManager.sendDapUp()
+                    showConnectionSuccess = true
                 })
             }
             
@@ -131,9 +139,25 @@ struct VibeSeekerScreen: View {
             connectionManager.startBrowsing()
             startTimer()
             
+            // Simulate proximity (replace with real logic later)
             Timer.scheduledTimer(withTimeInterval: 3.0, repeats: true) { _ in
                 proximityLevel = Bool.random() ? "Hot" : "Cold"
             }
+            
+            // Listen for connection notifications
+            NotificationCenter.default.addObserver(
+                forName: NSNotification.Name("ConnectionMade"),
+                object: nil,
+                queue: .main
+            ) { notification in
+                if let uid = notification.object as? String {
+                    self.connectionMadeWith = uid
+                    self.showConnectionSuccess = true
+                }
+            }
+        }
+        .onDisappear {
+            NotificationCenter.default.removeObserver(self, name: NSNotification.Name("ConnectionMade"), object: nil)
         }
     }
     
@@ -141,6 +165,18 @@ struct VibeSeekerScreen: View {
         Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
             timerTick += 1
         }
+    }
+    
+    func getCurrentUserId() -> String? {
+        return Auth.auth().currentUser?.uid
+    }
+    
+    private func formattedTimeRemaining() -> String {
+        let total = 5 * 60
+        let remaining = max(0, total - timerTick)
+        let minutes = remaining / 60
+        let seconds = remaining % 60
+        return String(format: "%02d:%02d", minutes, seconds)
     }
 }
 
@@ -151,7 +187,9 @@ struct IceBreakerPopup: View {
     let questions = [
         "What's your favorite way to procrastinate?",
         "If you could have dinner with anyone, who would it be?",
-        "What's the last thing that made you laugh?"
+        "What's the last thing that made you laugh?",
+        "What's your go-to karaoke song?",
+        "If you could learn any skill instantly, what would it be?"
     ]
     
     var body: some View {
@@ -170,6 +208,7 @@ struct IceBreakerPopup: View {
                     .foregroundColor(.white.opacity(0.9))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 30)
+                    .fixedSize(horizontal: false, vertical: true)
                 
                 Button(action: {
                     isShowing = false

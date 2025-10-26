@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct GameResultsScreen: View {
-    @StateObject private var gameData = MockGameData.shared
+    @StateObject private var gameData = GameData.shared
     @Environment(\.presentationMode) var presentationMode
     let didWin: Bool
     
@@ -77,7 +77,7 @@ struct GameResultsScreen: View {
                 Spacer()
                 
                 Button(action: {
-                    gameData.leaveGame()
+//                    gameData.leaveGame()
                     presentationMode.wrappedValue.dismiss()
                 }) {
                     Text("Back to menu")
