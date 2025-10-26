@@ -2,7 +2,7 @@
 //  BottomNavBar.swift
 //  Dapp
 //
-//  Created by Ivaila Yacheva 
+//  Created by Ivaila Yacheva
 //
 
 import SwiftUI
@@ -17,21 +17,25 @@ struct BottomNavBar: View {
             Button(action: {
                 selectedTab = "people"
             }) {
-                Image(systemName: selectedTab == "people" ? "person.3.fill" : "person.3")
-                    .font(.system(size: 26, weight: .medium))
-                    .foregroundColor(selectedTab == "people" ? .white : .white.opacity(0.5))
-                    .frame(width: 60, height: 50)
+                VStack(spacing: 6) {
+                    Image(systemName: selectedTab == "people" ? "person.3.fill" : "person.3")
+                        .font(.system(size: 26, weight: .medium))
+                        .foregroundColor(selectedTab == "people" ? .white : .white.opacity(0.5))
+                }
+                .frame(width: 70, height: 60)
             }
             
             Spacer()
             
             Button(action: {
-                selectedTab = "home"
+                selectedTab = "game"
             }) {
-                Image(systemName: selectedTab == "home" ? "house.fill" : "house")
-                    .font(.system(size: 26, weight: .medium))
-                    .foregroundColor(selectedTab == "home" ? .white : .white.opacity(0.5))
-                    .frame(width: 60, height: 50)
+                VStack(spacing: 6) {
+                    Image(systemName: selectedTab == "game" ? "gamecontroller.fill" : "gamecontroller")
+                        .font(.system(size: 26, weight: .medium))
+                        .foregroundColor(selectedTab == "game" ? .white : .white.opacity(0.5))
+                }
+                .frame(width: 70, height: 60)
             }
             
             Spacer()
@@ -39,14 +43,17 @@ struct BottomNavBar: View {
             Button(action: {
                 selectedTab = "profile"
             }) {
-                Image(systemName: selectedTab == "profile" ? "person.fill" : "person")
-                    .font(.system(size: 26, weight: .medium))
-                    .foregroundColor(selectedTab == "profile" ? .white : .white.opacity(0.5))
-                    .frame(width: 60, height: 50)
+                VStack(spacing: 6) {
+                    Image(systemName: selectedTab == "profile" ? "person.fill" : "person")
+                        .font(.system(size: 26, weight: .medium))
+                        .foregroundColor(selectedTab == "profile" ? .white : .white.opacity(0.5))
+                }
+                .frame(width: 70, height: 60)
             }
             
             Spacer()
         }
-        .padding(.horizontal, 30)
+        .frame(maxWidth: .infinity)
+        .background(.clear)
     }
 }

@@ -27,13 +27,13 @@ struct OnboardingStepView: View {
                         ZStack {
                             Circle()
                                 .fill(Color.white.opacity(0.9))
-                                .frame(width: geo.size.width * 0.6, height: geo.size.width * 0.6) // <-- limit circle size
+                                .frame(width: geo.size.width * 0.6, height: geo.size.width * 0.6)
                             Image(systemName: "magnifyingglass")
                                 .font(.system(size: geo.size.width * 0.25))
                                 .foregroundColor(Color(red: 0.2, green: 0.1, blue: 0.3))
                         }
                         .frame(height: geo.size.height * 0.4)
-                        .offset(y: -geo.size.height * 0.05)// ensure consistent vertical space
+                        .offset(y: -geo.size.height * 0.05)
                     case 2:
                         Image("handsclap")
                             .resizable()
@@ -45,13 +45,11 @@ struct OnboardingStepView: View {
                     }
                 }
                 VStack(spacing: 18) {
-                    // Title
                     Text(step.id == 2 ? "Keep it moving!" : step.title)
                         .font(.system(size: 34, weight: .bold))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                     
-                    // Description
                     Text(step.id == 2 ?
                          "When you find someone, dap up to pass the vibe. Both Bearers and Seekers are moving - stay alert!" :
                          step.description)
