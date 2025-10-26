@@ -34,7 +34,6 @@ class ConnectionManager: NSObject, ObservableObject {
         session.delegate = self
     }
     
-    // MARK: - Host Game (Advertise)
     func startHosting() {
         advertiser = MCNearbyServiceAdvertiser(peer: peerID, discoveryInfo: nil, serviceType: serviceType)
         advertiser?.delegate = self
@@ -51,7 +50,6 @@ class ConnectionManager: NSObject, ObservableObject {
         connectionStatus = "Disconnected"
     }
     
-    // MARK: - Join Game (Browse)
     func startBrowsing() {
         browser = MCNearbyServiceBrowser(peer: peerID, serviceType: serviceType)
         browser?.delegate = self
@@ -106,7 +104,6 @@ class ConnectionManager: NSObject, ObservableObject {
     }
 }
 
-// MARK: - MCSessionDelegate
 extension ConnectionManager: MCSessionDelegate {
     func session(_ session: MCSession, peer peerID: MCPeerID, didChange state: MCSessionState) {
         DispatchQueue.main.async {
@@ -168,7 +165,6 @@ extension ConnectionManager: MCSessionDelegate {
     func session(_ session: MCSession, didFinishReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, at localURL: URL?, withError error: Error?) {}
 }
 
-// MARK: - MCNearbyServiceAdvertiserDelegate
 extension ConnectionManager: MCNearbyServiceAdvertiserDelegate {
     func advertiser(_ advertiser: MCNearbyServiceAdvertiser, didReceiveInvitationFromPeer peerID: MCPeerID, withContext context: Data?, invitationHandler: @escaping (Bool, MCSession?) -> Void) {
         print("Received invitation from: \(peerID.displayName)")
@@ -176,7 +172,6 @@ extension ConnectionManager: MCNearbyServiceAdvertiserDelegate {
     }
 }
 
-// MARK: - MCNearbyServiceBrowserDelegate
 extension ConnectionManager: MCNearbyServiceBrowserDelegate {
     func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {
         print("Lost peer: \(peerID.displayName)")

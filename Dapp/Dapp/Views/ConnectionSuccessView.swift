@@ -9,6 +9,8 @@ import SwiftUI
 
 struct ConnectionSuccessView: View {
     @Binding var isShowing: Bool
+    var didReceiveVibe: Bool = false
+    
     @State private var scale: CGFloat = 0.8
     @State private var opacity: Double = 0
     
@@ -17,38 +19,74 @@ struct ConnectionSuccessView: View {
             Color.black.opacity(0.7)
                 .ignoresSafeArea()
             
-            VStack(spacing: 30) {
-                Text("You passed\nthe vibe.")
-                    .font(.system(size: 32, weight: .bold))
-                    .foregroundColor(.white)
-                    .multilineTextAlignment(.center)
-                
-                Image(systemName: "figure.2.arms.open")
-                    .font(.system(size: 80))
-                    .foregroundColor(.white)
-                    .scaleEffect(scale)
-                    .opacity(opacity)
-                
-                Text("Dap up\nto continue")
-                    .font(.system(size: 16))
-                    .foregroundColor(.white.opacity(0.9))
-                    .multilineTextAlignment(.center)
+            VStack(spacing: 25) {
+                if didReceiveVibe {
+                    Text("You received\nthe vibe!")
+                        .font(.system(size: 32, weight: .bold))
+                        .foregroundColor(.white)
+                        .multilineTextAlignment(.center)
+                    
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: 70))
+                        .foregroundColor(Color(hex: "FFD700"))
+                        .scaleEffect(scale)
+                        .opacity(opacity)
+                    
+                    Text("You're now the\nVibe Bearer!")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.white.opacity(0.9))
+                        .multilineTextAlignment(.center)
+                    
+                    Text("Walk around and find others\nto pass it along!")
+                        .font(.system(size: 14))
+                        .foregroundColor(.white.opacity(0.75))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                } else {
+                    Text("You passed\nthe vibe!")
+                        .font(.system(size: 32, weight: .bold))
+                        .foregroundColor(.white)
+                        .multilineTextAlignment(.center)
+                    
+                    Image(systemName: "figure.2.arms.open")
+                        .font(.system(size: 70))
+                        .foregroundColor(.white)
+                        .scaleEffect(scale)
+                        .opacity(opacity)
+                    
+                    Text("You're now a\nVibe Seeker!")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.white.opacity(0.9))
+                        .multilineTextAlignment(.center)
+                    
+                    Text("Use the hint to find the\nnew Vibe Bearer!")
+                        .font(.system(size: 14))
+                        .foregroundColor(.white.opacity(0.75))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                }
                 
                 Button(action: {
-                    isShowing = false
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        isShowing = false
+                    }
                 }) {
-                    Text("Next")
-                        .font(.system(size: 20, weight: .bold))
+                    Text("Continue Playing")
+                        .font(.system(size: 18, weight: .bold))
                         .foregroundColor(.white)
-                        .frame(width: 160, height: 60)
+                        .frame(width: 200, height: 55)
                         .background(
-                            RoundedRectangle(cornerRadius: 30)
-                                .stroke(Color.white, lineWidth: 2.5)
+                            RoundedRectangle(cornerRadius: 28)
+                                .fill(Color.white.opacity(0.25))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 28)
+                                .stroke(Color.white, lineWidth: 2)
                         )
                 }
-                .padding(.top, 10)
+                .padding(.top, 5)
             }
-            .padding(50)
+            .padding(40)
             .background(
                 RoundedRectangle(cornerRadius: 35)
                     .fill(

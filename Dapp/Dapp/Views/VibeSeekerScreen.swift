@@ -12,8 +12,9 @@ struct VibeSeekerScreen: View {
     @StateObject private var gameData = MockGameData.shared
     @StateObject private var connectionManager = NearbyConnectionManager.shared
     @State private var proximityLevel = "Cold"
-    @State private var showConnectionSuccess = false
+    @State private var showDapAnimation = false
     @State private var showIceBreaker = false
+    @State private var showConnectionSuccess = false
     @State private var timerTick = 0
     
     var body: some View {
@@ -47,7 +48,6 @@ struct VibeSeekerScreen: View {
                 
                 Spacer()
                 
-                // Hint section
                 VStack(spacing: 20) {
                     Text("Hint :")
                         .font(.system(size: 32, weight: .bold))
@@ -55,11 +55,13 @@ struct VibeSeekerScreen: View {
                     
                     Text(gameData.currentGame?.vibeBearerHint ?? "Find the vibe bearer")
                         .font(.system(size: 16))
-                        .foregroundColor(.white.opacity(0.8))
+                        .foregroundColor(.white.opacity(0.85))
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, 40)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 30)
+                        .frame(maxWidth: 320)
                     
-                    // Profile hint icon
                     ZStack {
                         Circle()
                             .fill(Color.white.opacity(0.15))
@@ -69,9 +71,9 @@ struct VibeSeekerScreen: View {
                             .font(.system(size: 50))
                             .foregroundColor(.white.opacity(0.6))
                     }
-                    .padding(.vertical, 30)
+                    .padding(.vertical, 20)
                 }
-                .padding(.bottom, 60)
+                .padding(.bottom, 40)
                 
                 Text(proximityLevel)
                     .font(.system(size: 42, weight: .bold))
@@ -82,11 +84,11 @@ struct VibeSeekerScreen: View {
                     .font(.system(size: 15))
                     .foregroundColor(.white.opacity(0.7))
                     .multilineTextAlignment(.center)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 30)
                 
                 if connectionManager.nearbyPeersFound > 0 {
                     Button(action: {
-                        showIceBreaker = true
+                        showDapAnimation = true // NEW: Show animation first
                     }) {
                         HStack(spacing: 12) {
                             Image(systemName: "hand.wave.fill")
@@ -116,15 +118,25 @@ struct VibeSeekerScreen: View {
                     .id(timerTick)
             }
             
+            if showDapAnimation {
+                DapUpAnimationView(isShowing: $showDapAnimation, onComplete: {
+                    showIceBreaker = true
+                })
+            }
+            
             if showIceBreaker {
                 IceBreakerPopup(isShowing: $showIceBreaker, onComplete: {
-                    showConnectionSuccess = true
                     connectionManager.sendDapUp()
+                    gameData.receiveVibe()
+                    showConnectionSuccess = true
                 })
             }
             
             if showConnectionSuccess {
-                ConnectionSuccessView(isShowing: $showConnectionSuccess)
+                ConnectionSuccessView(
+                    isShowing: $showConnectionSuccess,
+                    didReceiveVibe: true
+                )
             }
         }
         .onAppear {
@@ -148,11 +160,18 @@ struct IceBreakerPopup: View {
     @Binding var isShowing: Bool
     let onComplete: () -> Void
     
-    let questions = [
+    let allQuestions = [
         "What's your favorite way to procrastinate?",
         "If you could have dinner with anyone, who would it be?",
-        "What's the last thing that made you laugh?"
+        "What's the last thing that made you laugh?",
+        "What's your hidden talent?",
+        "If you could travel anywhere right now, where would you go?",
+        "What's the best advice you've ever received?",
+        "What's your go-to karaoke song?",
+        "What's something you're really passionate about?"
     ]
+    
+    @State private var selectedQuestion: String = ""
     
     var body: some View {
         ZStack {
@@ -165,11 +184,14 @@ struct IceBreakerPopup: View {
                     .foregroundColor(.white)
                     .multilineTextAlignment(.center)
                 
-                Text(questions.randomElement() ?? questions[0])
+                Text(selectedQuestion)
                     .font(.system(size: 16))
                     .foregroundColor(.white.opacity(0.9))
                     .multilineTextAlignment(.center)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 30)
+                    .frame(maxWidth: 280)
                 
                 Button(action: {
                     isShowing = false
@@ -204,6 +226,11 @@ struct IceBreakerPopup: View {
                     .stroke(Color.white.opacity(0.3), lineWidth: 1.5)
             )
             .shadow(color: .black.opacity(0.5), radius: 30)
+        }
+        .onAppear {
+            if selectedQuestion.isEmpty {
+                selectedQuestion = allQuestions.randomElement() ?? allQuestions[0]
+            }
         }
     }
 }

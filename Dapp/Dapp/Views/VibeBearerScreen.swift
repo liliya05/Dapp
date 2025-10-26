@@ -12,6 +12,8 @@ struct VibeBearerScreen: View {
     @StateObject private var connectionManager = NearbyConnectionManager.shared
     @State private var hintText = ""
     @State private var gameStarted = false
+    @State private var showDapAnimation = false 
+    @State private var showIceBreaker = false
     @State private var showConnectionSuccess = false
     @State private var timerTick = 0
     
@@ -77,8 +79,10 @@ struct VibeBearerScreen: View {
                             .padding(.bottom, 60)
                         
                         Button(action: {
-                            gameStarted = true
-                            connectionManager.startAdvertising()
+                            if !hintText.isEmpty {
+                                gameStarted = true
+                                connectionManager.startAdvertising()
+                            }
                         }) {
                             Text("Start game")
                                 .font(.system(size: 20, weight: .semibold))
@@ -90,6 +94,7 @@ struct VibeBearerScreen: View {
                                         .stroke(Color.white, lineWidth: 2)
                                 )
                         }
+                        .opacity(hintText.isEmpty ? 0.5 : 1.0)
                         
                         Spacer()
                         
@@ -107,12 +112,17 @@ struct VibeBearerScreen: View {
                             .font(.system(size: 38, weight: .bold))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
-                            .padding(.bottom, 100)
+                            .padding(.bottom, 80)
+                        
+                        Text("Pass the vibe to\nkeep it alive!")
+                            .font(.system(size: 16))
+                            .foregroundColor(.white.opacity(0.75))
+                            .multilineTextAlignment(.center)
+                            .padding(.bottom, 40)
                         
                         if connectionManager.nearbyPeersFound > 0 {
                             Button(action: {
-                                showConnectionSuccess = true
-                                connectionManager.sendDapUp()
+                                showDapAnimation = true
                             }) {
                                 HStack(spacing: 12) {
                                     Image(systemName: "hand.wave.fill")
@@ -131,12 +141,13 @@ struct VibeBearerScreen: View {
                                         .stroke(Color.white, lineWidth: 2.5)
                                 )
                             }
-                            .padding(.bottom, 40)
+                            .padding(.bottom, 30)
+                        } else {
+                            Text("Looking for nearby players...")
+                                .font(.system(size: 15))
+                                .foregroundColor(.white.opacity(0.7))
+                                .padding(.bottom, 30)
                         }
-                        
-                        Text("Looking for nearby players...")
-                            .font(.system(size: 15))
-                            .foregroundColor(.white.opacity(0.7))
                         
                         Spacer()
                         
@@ -149,8 +160,25 @@ struct VibeBearerScreen: View {
                 }
             }
             
+            if showDapAnimation {
+                DapUpAnimationView(isShowing: $showDapAnimation, onComplete: {
+                    showIceBreaker = true
+                })
+            }
+            
+            if showIceBreaker {
+                IceBreakerPopup(isShowing: $showIceBreaker, onComplete: {
+                    connectionManager.sendDapUp()
+                    gameData.passVibe()
+                    showConnectionSuccess = true
+                })
+            }
+            
             if showConnectionSuccess {
-                ConnectionSuccessView(isShowing: $showConnectionSuccess)
+                ConnectionSuccessView(
+                    isShowing: $showConnectionSuccess,
+                    didReceiveVibe: false
+                )
             }
         }
         .onAppear {
@@ -165,4 +193,3 @@ struct VibeBearerScreen: View {
         }
     }
 }
-

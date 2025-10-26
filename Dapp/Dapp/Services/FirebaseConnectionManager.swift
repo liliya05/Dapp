@@ -15,7 +15,6 @@ class FirebaseConnectionManager: ObservableObject {
     private var db = Firestore.firestore()
     private var listener: ListenerRegistration?
     
-    // MARK: - Fetch connections from Firestore
     func fetchConnectedUsersDetails(myUID: String, completion: @escaping (Error?) -> Void) {
         isLoading = true
         
@@ -53,7 +52,6 @@ class FirebaseConnectionManager: ObservableObject {
             }
     }
     
-    // MARK: - Real-time listener
     func startListeningToConnections(myUID: String) {
         listener = db.collection("connections")
             .document(myUID)

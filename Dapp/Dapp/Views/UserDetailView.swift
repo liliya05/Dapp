@@ -15,7 +15,6 @@ struct UserDetailView: View {
             BackgroundGradient()
             
             VStack(spacing: 0) {
-                // Header
                 HStack {
                     Button(action: {
                         presentationMode.wrappedValue.dismiss()
@@ -33,7 +32,6 @@ struct UserDetailView: View {
                 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 25) {
-                        // Profile picture
                         Circle()
                             .fill(Color.white.opacity(0.3))
                             .frame(width: 120, height: 120)
@@ -44,7 +42,6 @@ struct UserDetailView: View {
                             )
                             .padding(.bottom, 10)
                         
-                        // Name and username
                         VStack(spacing: 8) {
                             Text(user.fullName)
                                 .font(.system(size: 28, weight: .bold))
@@ -56,7 +53,6 @@ struct UserDetailView: View {
                         }
                         .padding(.bottom, 20)
                         
-                        // User details
                         VStack(spacing: 20) {
                             UserDetailRow(label: "Gender", value: user.gender)
                             UserDetailRow(label: "Age", value: "\(user.age)")
@@ -65,7 +61,6 @@ struct UserDetailView: View {
                             UserDetailRow(label: "Hair Color", value: user.hairColor)
                             UserDetailRow(label: "Hair Length", value: user.hairLength)
                             
-                            // Interests
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("Interests")
                                     .foregroundColor(.white.opacity(0.6))

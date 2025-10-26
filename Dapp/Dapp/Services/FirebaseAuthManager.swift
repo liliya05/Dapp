@@ -17,12 +17,10 @@ class FirebaseAuthManager: ObservableObject {
     private var db = Firestore.firestore()
     
     init() {
-        // Check if user is already signed in
         self.currentFirebaseUser = Auth.auth().currentUser
         self.isAuthenticated = currentFirebaseUser != nil
     }
     
-    // MARK: - Authentication
     
     func signUp(email: String, password: String, user: User, completion: @escaping (Bool, String?) -> Void) {
         Auth.auth().createUser(withEmail: email, password: password) { [weak self] authResult, error in
@@ -45,7 +43,6 @@ class FirebaseAuthManager: ObservableObject {
             self.currentFirebaseUser = firebaseUser
             self.isAuthenticated = true
 
-            // Save user data to Firestore
             self.saveUserToFirestore(user: user, firebaseUID: firebaseUser.uid) { success in
                 completion(success, success ? nil : "Failed to save user data")
             }
@@ -78,7 +75,6 @@ class FirebaseAuthManager: ObservableObject {
         }
     }
     
-    // MARK: - Firestore Operations
     
     func saveUserToFirestore(user: User, firebaseUID: String, completion: @escaping (Bool) -> Void) {
         let userData: [String: Any] = [
@@ -139,7 +135,6 @@ class FirebaseAuthManager: ObservableObject {
         }
     }
     
-    // Update user presence (online/offline)
     func updateUserPresence(isOnline: Bool) {
         guard let uid = currentFirebaseUser?.uid else { return }
         
