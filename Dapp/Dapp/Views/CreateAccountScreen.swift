@@ -402,7 +402,6 @@ struct CreateAccountScreen: View {
             isCreating = false
             
             if success {
-                // Also save to local UserManager for backwards compatibility
                 let salt = PasswordHasher.generateSalt()
                 let hashedPassword = PasswordHasher.hashPassword(password, salt: salt)
                 
