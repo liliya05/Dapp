@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ProfileScreen: View {
     @EnvironmentObject var userManager: UserManager
+    @EnvironmentObject var firebaseAuthManager: FirebaseAuthManager
     @Binding var selectedTab: String
     @State private var showEditProfile = false
     @State private var showLogoutConfirm = false
@@ -89,6 +90,7 @@ struct ProfileScreen: View {
         .alert("Logout", isPresented: $showLogoutConfirm) {
             Button("Cancel", role: .cancel) {}
             Button("Logout", role: .destructive) {
+                firebaseAuthManager.signOut()
                 userManager.logout()
             }
         } message: {
