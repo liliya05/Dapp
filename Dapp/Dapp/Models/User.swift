@@ -7,7 +7,8 @@
 
 import Foundation
 
-struct User: Codable {
+struct User: Codable, Identifiable {
+    var id: String { firebaseUID ?? UUID().uuidString }  
     var firebaseUID: String?
     var username: String
     var passwordHash: String

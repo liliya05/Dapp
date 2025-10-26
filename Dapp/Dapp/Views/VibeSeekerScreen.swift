@@ -26,9 +26,11 @@ struct VibeSeekerScreen: View {
                 HStack {
                     Spacer()
                     Button(action: {
-                        connectionManager.stopBrowsing()
+                        connectionManager.stopAdvertising() 
                         connectionManager.disconnectAll()
                         gameData.leaveGame(username: getCurrentUserId()!)
+                        
+                        NotificationCenter.default.post(name: NSNotification.Name("RefreshPeoplePage"), object: nil)
                     }) {
                         HStack(spacing: 6) {
                             Image(systemName: "xmark")
@@ -135,7 +137,6 @@ struct VibeSeekerScreen: View {
             if showIceBreaker {
                 IceBreakerPopup(isShowing: $showIceBreaker, onComplete: {
                     connectionManager.sendDapUp()
-                    gameData.receiveVibe()
                     showConnectionSuccess = true
                 })
             }

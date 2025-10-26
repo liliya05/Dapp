@@ -14,7 +14,7 @@ struct VibeBearerScreen: View {
     @StateObject private var connectionManager = NearbyConnectionManager.shared
     @State private var hintText = ""
     @State private var gameStarted = false
-    @State private var showDapAnimation = false 
+    @State private var showDapAnimation = false
     @State private var showIceBreaker = false
     @State private var showConnectionSuccess = false
     @State private var timerTick = 0
@@ -28,9 +28,11 @@ struct VibeBearerScreen: View {
                 HStack {
                     Spacer()
                     Button(action: {
-                        connectionManager.stopAdvertising()
+                        connectionManager.stopAdvertising() 
                         connectionManager.disconnectAll()
                         gameData.leaveGame(username: getCurrentUserId()!)
+                        
+                        NotificationCenter.default.post(name: NSNotification.Name("RefreshPeoplePage"), object: nil)
                     }) {
                         HStack(spacing: 6) {
                             Image(systemName: "xmark")
@@ -185,7 +187,6 @@ struct VibeBearerScreen: View {
             if showIceBreaker {
                 IceBreakerPopup(isShowing: $showIceBreaker, onComplete: {
                     connectionManager.sendDapUp()
-                    gameData.passVibe()
                     showConnectionSuccess = true
                 })
             }
