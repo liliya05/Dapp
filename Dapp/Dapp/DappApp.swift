@@ -2,19 +2,16 @@
 //  DappApp.swift
 //  Dapp
 //
-//  Created by Ivaila Yacheva
+//  Main App Entry Point
 //
 
 import SwiftUI
-import FirebaseCore
 import Firebase
 
 @main
 struct DappApp: App {
     @StateObject private var userManager = UserManager()
     @StateObject private var firebaseAuthManager = FirebaseAuthManager()
-    @StateObject private var connectionManager = ConnectionManager()
-    @StateObject private var fbConnectionManager = FirebaseConnectionManager()
     
     init() {
         FirebaseApp.configure()
@@ -22,12 +19,9 @@ struct DappApp: App {
     
     var body: some Scene {
         WindowGroup {
-            LandingView()
+            ContentView()
                 .environmentObject(userManager)
                 .environmentObject(firebaseAuthManager)
-                .environmentObject(connectionManager)
-                .environmentObject(fbConnectionManager)
         }
     }
 }
-

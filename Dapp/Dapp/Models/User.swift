@@ -26,4 +26,21 @@ struct User: Codable {
     var fullName: String {
         return "\(firstName) \(lastName)"
     }
+    
+    enum CodingKeys: String, CodingKey {
+        case firebaseUID
+        case username
+        case passwordHash
+        case salt
+        case firstName
+        case lastName
+        case age
+        case studyProgram
+        case height
+        case hairColor
+        case hairLength
+        case gender
+        case interests
+        case profileImageUrl
+    }
 }

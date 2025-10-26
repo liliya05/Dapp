@@ -6,9 +6,11 @@
 //
 
 import SwiftUI
+import FirebaseAuth
+import FirebaseFirestore
 
 struct VibeBearerScreen: View {
-    @StateObject private var gameData = MockGameData.shared
+    @StateObject private var gameData = GameData.shared
     @StateObject private var connectionManager = NearbyConnectionManager.shared
     @State private var hintText = ""
     @State private var gameStarted = false
@@ -16,6 +18,7 @@ struct VibeBearerScreen: View {
     @State private var showIceBreaker = false
     @State private var showConnectionSuccess = false
     @State private var timerTick = 0
+    @State private var connectionMadeWith: String?
     
     var body: some View {
         ZStack {
@@ -26,7 +29,8 @@ struct VibeBearerScreen: View {
                     Spacer()
                     Button(action: {
                         connectionManager.stopAdvertising()
-                        gameData.leaveGame()
+                        connectionManager.disconnectAll()
+                        gameData.leaveGame(username: getCurrentUserId()!)
                     }) {
                         HStack(spacing: 6) {
                             Image(systemName: "xmark")
@@ -64,7 +68,7 @@ struct VibeBearerScreen: View {
                         
                         TextField("", text: $hintText)
                             .placeholder(when: hintText.isEmpty) {
-                                Text("hint")
+                                Text("e.g., red hoodie, glasses")
                                     .foregroundColor(.white.opacity(0.4))
                             }
                             .foregroundColor(.white)
@@ -80,6 +84,7 @@ struct VibeBearerScreen: View {
                         
                         Button(action: {
                             if !hintText.isEmpty {
+                                updateHintInFirebase()
                                 gameStarted = true
                                 connectionManager.startAdvertising()
                             }
@@ -94,6 +99,7 @@ struct VibeBearerScreen: View {
                                         .stroke(Color.white, lineWidth: 2)
                                 )
                         }
+                        .disabled(hintText.isEmpty)
                         .opacity(hintText.isEmpty ? 0.5 : 1.0)
                         
                         Spacer()
@@ -112,41 +118,51 @@ struct VibeBearerScreen: View {
                             .font(.system(size: 38, weight: .bold))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
-                            .padding(.bottom, 80)
+                            .padding(.bottom, 50)
                         
-                        Text("Pass the vibe to\nkeep it alive!")
+                        Text("Your hint:")
+                            .font(.system(size: 14))
+                            .foregroundColor(.white.opacity(0.6))
+                        
+                        Text("\"\(hintText)\"")
                             .font(.system(size: 16))
-                            .foregroundColor(.white.opacity(0.75))
-                            .multilineTextAlignment(.center)
-                            .padding(.bottom, 40)
+                            .foregroundColor(.white.opacity(0.9))
+                            .italic()
+                            .padding(.bottom, 50)
                         
                         if connectionManager.nearbyPeersFound > 0 {
-                            Button(action: {
-                                showDapAnimation = true
-                            }) {
-                                HStack(spacing: 12) {
-                                    Image(systemName: "hand.wave.fill")
-                                        .font(.system(size: 24))
-                                    Text("Dap Up")
-                                        .font(.system(size: 22, weight: .bold))
+                            VStack(spacing: 10) {
+                                Text("\(connectionManager.nearbyPeersFound) \(connectionManager.nearbyPeersFound == 1 ? "person" : "people") nearby")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.white.opacity(0.7))
+                                
+                                Button(action: {
+                                    showDapAnimation = true
+                                }) {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: "hand.wave.fill")
+                                            .font(.system(size: 24))
+                                        Text("Dap Up")
+                                            .font(.system(size: 22, weight: .bold))
+                                    }
+                                    .foregroundColor(.white)
+                                    .frame(width: 200, height: 70)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 35)
+                                            .fill(Color.white.opacity(0.2))
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 35)
+                                            .stroke(Color.white, lineWidth: 2.5)
+                                    )
                                 }
-                                .foregroundColor(.white)
-                                .frame(width: 200, height: 70)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 35)
-                                        .fill(Color.white.opacity(0.2))
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 35)
-                                        .stroke(Color.white, lineWidth: 2.5)
-                                )
                             }
-                            .padding(.bottom, 30)
+                            .padding(.bottom, 40)
                         } else {
                             Text("Looking for nearby players...")
                                 .font(.system(size: 15))
                                 .foregroundColor(.white.opacity(0.7))
-                                .padding(.bottom, 30)
+                                .padding(.bottom, 40)
                         }
                         
                         Spacer()
@@ -184,6 +200,37 @@ struct VibeBearerScreen: View {
         .onAppear {
             connectionManager.startAdvertising()
             startTimer()
+            
+            NotificationCenter.default.addObserver(
+                forName: NSNotification.Name("ConnectionMade"),
+                object: nil,
+                queue: .main
+            ) { notification in
+                if let uid = notification.object as? String {
+                    self.connectionMadeWith = uid
+                    self.showConnectionSuccess = true
+                }
+            }
+        }
+        .onDisappear {
+            NotificationCenter.default.removeObserver(self, name: NSNotification.Name("ConnectionMade"), object: nil)
+        }
+    }
+    
+    func updateHintInFirebase() {
+        guard !hintText.isEmpty else { return }
+        
+        let db = Firestore.firestore()
+        let gameRef = db.collection("games").document("currentGameId")
+        
+        gameRef.updateData([
+            "vibeBearerHint": hintText
+        ]) { error in
+            if let error = error {
+                print("Error updating hint: \(error.localizedDescription)")
+            } else {
+                print("✅ Hint updated: \(hintText)")
+            }
         }
     }
     
@@ -191,5 +238,9 @@ struct VibeBearerScreen: View {
         Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
             timerTick += 1
         }
+    }
+    
+    func getCurrentUserId() -> String? {
+        return Auth.auth().currentUser?.uid
     }
 }

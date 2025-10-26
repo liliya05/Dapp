@@ -2,7 +2,7 @@
 //  ConnectionSuccessView.swift
 //  Dapp
 //
-//  Created by Ivaila Yacheva on 23.10.25.
+//  Created by Liliya Uzunova on 26.10.25.
 //
 
 import SwiftUI
@@ -88,7 +88,7 @@ struct ConnectionSuccessView: View {
             }
             .padding(40)
             .background(
-                RoundedRectangle(cornerRadius: 35)
+                RoundedRectangle(cornerRadius: 30)
                     .fill(
                         LinearGradient(
                             gradient: Gradient(colors: [
@@ -101,7 +101,7 @@ struct ConnectionSuccessView: View {
                     )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 35)
+                RoundedRectangle(cornerRadius: 30)
                     .stroke(Color.white.opacity(0.3), lineWidth: 2)
             )
             .shadow(color: .black.opacity(0.5), radius: 40)
