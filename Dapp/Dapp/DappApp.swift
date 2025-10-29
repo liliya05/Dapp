@@ -19,7 +19,7 @@ struct DappApp: App {
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            LandingView()
                 .environmentObject(userManager)
                 .environmentObject(firebaseAuthManager)
         }
